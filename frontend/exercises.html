@@ -6,34 +6,92 @@
   <title>Exercises</title>
   <link rel="stylesheet" href="/css/style.css" />
 </head>
+
 <body>
-  <h1>Exercises</h1>
-  <nav>
-    <a href="/">Home</a>
-    <a href="/workouts.html">Workouts</a>
-  </nav>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>Exercises</h1>
+        <p class="muted">Manage your exercise library and see where each exercise is used.</p>
+      </div>
 
-  <h2>Add exercise</h2>
-  <form id="createForm">
-    <input name="name" placeholder="Name" required minlength="2" />
-    <input name="category" placeholder="Category (push/pull/legs)" required minlength="2" />
-    <input name="equipment" placeholder="Equipment (barbell/bodyweight)" required minlength="2" />
-    <label><input type="checkbox" name="is_active" checked /> Active</label>
-    <button type="submit">Add</button>
-    <div id="msg"></div>
-  </form>
+      <nav class="nav">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/workouts.html">Workouts</a>
+        <a class="nav-link active" href="/exercises.html">Exercises</a>
+      </nav>
+    </header>
 
-  <h2>List</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th><th>Name</th><th>Category</th><th>Equipment</th><th>Active</th><th>Action</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <h2>Exercise detail</h2>
-<div id="exerciseDetail">Click “Details” on an exercise.</div>
+    <div class="grid">
+      <section class="card">
+        <h2>Add / Edit exercise</h2>
+        <p class="muted small">Fill the form and submit. Use “Edit” from the list to update an existing one.</p>
+
+        <form id="createForm" class="form">
+          <div class="form-row">
+            <label class="label">
+              Name
+              <input name="name" placeholder="Bench Press" required minlength="2" />
+            </label>
+
+            <label class="label">
+              Category
+              <input name="category" placeholder="push / pull / legs" required minlength="2" />
+            </label>
+
+            <label class="label">
+              Equipment
+              <input name="equipment" placeholder="barbell / bodyweight" required minlength="2" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <label class="checkbox">
+              <input type="checkbox" name="is_active" checked />
+              Active
+            </label>
+
+            <div class="actions-right">
+              <button type="submit">Add</button>
+            </div>
+          </div>
+
+          <div id="msg" class="msg"></div>
+        </form>
+      </section>
+
+      <section class="card full">
+        <div class="card-header">
+          <h2>All exercises</h2>
+          <p class="muted small">Tip: you can edit and delete from the Actions column.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:72px;">ID</th>
+                <th>Name</th>
+                <th style="width:140px;">Category</th>
+                <th style="width:160px;">Equipment</th>
+                <th style="width:90px;">Active</th>
+                <th style="width:220px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Exercise detail</h2>
+        <p class="muted small">Click “Details” from the list to see all columns + connected workouts.</p>
+        <div id="exerciseDetail" class="detail">
+          Click “Details” on an exercise.
+        </div>
+      </section>
+    </div>
+  </main>
 
   <script type="module" src="/js/exercises.js"></script>
 </body>

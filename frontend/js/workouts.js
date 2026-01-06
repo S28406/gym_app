@@ -38,8 +38,8 @@ async function loadWorkouts() {
   const workouts = await apiGet(`${API}/workouts`);
   workoutList.innerHTML = workouts.map(w => `
     <li>
-      <button data-id="${w.id}">Open</button>
       <strong>${w.title}</strong> — ${w.workout_date}
+      <button data-id="${w.id}">Open</button>
       <button data-del="${w.id}">Delete</button>
     </li>
   `).join("");
@@ -134,7 +134,7 @@ addEntryForm.addEventListener("submit", async (e) => {
   try {
     await loadExercisesIntoSelect();
     await loadWorkouts();
-    workoutDetail.textContent = "Click a workout.";
+    workoutDetail.textContent = "No workout selected.";
   } catch (err) {
     console.error(err);
     workoutDetail.innerHTML = `<pre style="color:red">${String(err)}</pre>`;

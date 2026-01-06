@@ -6,11 +6,59 @@
   <title>Gym Tracker</title>
   <link rel="stylesheet" href="/css/style.css" />
 </head>
+
 <body>
-  <h1>Gym Tracker</h1>
-  <nav>
-    <a href="/exercises.html">Exercises</a>
-    <a href="/workouts.html">Workouts</a>
-  </nav>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>Gym Tracker</h1>
+        <p class="muted">Track workouts, manage exercises, and keep a clean training history.</p>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-link active" href="/">Home</a>
+        <a class="nav-link" href="/exercises.html">Exercises</a>
+        <a class="nav-link" href="/workouts.html">Workouts</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <h2>Quick start</h2>
+      <p class="muted small">
+        Use the pages below to manage your data. Workouts contain entries (exercise logs),
+        which creates a many-to-many relationship between workouts and exercises.
+      </p>
+
+      <div class="home-actions">
+        <a class="home-tile" href="/exercises.html">
+          <div class="home-title">Exercises</div>
+          <div class="home-sub">Create, edit, deactivate, and view usage in workouts.</div>
+        </a>
+
+        <a class="home-tile" href="/workouts.html">
+          <div class="home-title">Workouts</div>
+          <div class="home-sub">Create workouts, add entries, and review workout details.</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>What’s included</h2>
+      <ul class="muted small">
+        <li><strong>SQLite database</strong> with connected tables and a many-to-many join table (<code>workout_entries</code>).</li>
+        <li><strong>CRUD</strong> for exercises, workouts, and entries.</li>
+        <li><strong>Detail views</strong> show all columns + connected records.</li>
+        <li><strong>Validation</strong> on client (HTML constraints) and server (Zod).</li>
+      </ul>
+
+      <p class="muted small" style="margin-top:10px;">
+        API health check: <a href="/api/health">/api/health</a>
+      </p>
+    </section>
+
+    <footer class="muted small" style="margin-top:14px;">
+      Tip: Don’t delete exercises just to hide them — mark them inactive to preserve history.
+    </footer>
+  </main>
 </body>
 </html>

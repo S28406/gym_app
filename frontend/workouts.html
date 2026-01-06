@@ -4,47 +4,127 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Workouts</title>
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
+
 <body>
-  <h1>Workouts</h1>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>Workouts</h1>
+        <p class="muted">Create workouts, log exercises, and review your training history.</p>
+      </div>
 
-  <section>
-    <h2>Create workout</h2>
-    <form id="createWorkoutForm">
-      <label>Title <input id="title" required minlength="2" maxlength="120"></label><br>
-      <label>Date <input id="workout_date" type="date" required></label><br>
-      <label>Notes <input id="notes" maxlength="500"></label><br>
-      <button type="submit">Create</button>
-    </form>
-  </section>
+      <nav class="nav">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/exercises.html">Exercises</a>
+        <a class="nav-link active" href="/workouts.html">Workouts</a>
+      </nav>
+    </header>
 
-  <hr>
+    <div class="grid">
+      <section class="card">
+        <h2>Create / Edit workout</h2>
+        <p class="muted small">Create a workout, or click “Edit” from the list to update it.</p>
 
-  <section>
-    <h2>All workouts</h2>
-    <ul id="workoutList"></ul>
-  </section>
+        <form id="createWorkoutForm" class="form">
+          <div class="form-row">
+            <label class="label">
+              Title
+              <input id="title" required minlength="2" maxlength="120" placeholder="Push Day" />
+            </label>
 
-  <hr>
+            <label class="label">
+              Date
+              <input id="workout_date" type="date" required />
+            </label>
 
-  <section>
-    <h2>Workout detail</h2>
-    <div id="workoutDetail">Click a workout.</div>
+            <label class="label">
+              Notes
+              <input id="notes" maxlength="500" placeholder="Optional notes…" />
+            </label>
+          </div>
 
-    <h3>Add entry</h3>
-    <form id="addEntryForm">
-      <label>Exercise
-        <select id="exercise_id" required></select>
-      </label><br>
-      <label>Sets <input id="sets" type="number" min="1" max="50" value="3" required></label><br>
-      <label>Reps <input id="reps" type="number" min="1" max="200" value="8" required></label><br>
-      <label>Weight <input id="weight" type="number" min="0" max="500" step="0.5" value="0" required></label><br>
-      <label>Rest (sec) <input id="rest_seconds" type="number" min="0" max="3600" value="90"></label><br>
-      <label>Order <input id="order_index" type="number" min="0" max="999" value="0"></label><br>
-      <button type="submit">Add entry</button>
-    </form>
-  </section>
+          <div class="form-actions">
+            <span class="muted small" id="workoutFormHint">Creating a new workout.</span>
+            <div class="actions-right">
+              <button type="submit" id="workoutSubmitBtn">Create</button>
+              <button type="button" id="workoutCancelBtn" style="display:none;">Cancel</button>
+            </div>
+          </div>
 
-  <script type="module" src="./js/workouts.js"></script>
+          <div id="workoutMsg" class="msg"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Add entry</h2>
+        <p class="muted small">Open a workout first, then add an exercise log.</p>
+
+        <form id="addEntryForm" class="form">
+          <div class="form-row">
+            <label class="label">
+              Exercise
+              <select id="exercise_id" required></select>
+            </label>
+
+            <label class="label">
+              Sets
+              <input id="sets" type="number" min="1" max="50" value="3" required />
+            </label>
+
+            <label class="label">
+              Reps
+              <input id="reps" type="number" min="1" max="200" value="8" required />
+            </label>
+
+            <label class="label">
+              Weight
+              <input id="weight" type="number" min="0" max="500" step="0.5" value="0" required />
+            </label>
+
+            <label class="label">
+              Rest (sec)
+              <input id="rest_seconds" type="number" min="0" max="3600" value="90" />
+            </label>
+
+            <label class="label">
+              Order
+              <input id="order_index" type="number" min="0" max="999" value="0" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <span class="muted small" id="entryFormHint">No workout selected.</span>
+            <div class="actions-right">
+              <button type="submit">Add entry</button>
+            </div>
+          </div>
+
+          <div id="entryMsg" class="msg"></div>
+        </form>
+      </section>
+
+      <section class="card full">
+        <div class="card-header">
+          <h2>All workouts</h2>
+          <p class="muted small">Open one to see details and entries.</p>
+        </div>
+
+        <ul id="workoutList" class="list"></ul>
+      </section>
+
+      <section class="card full">
+        <div class="card-header">
+          <h2>Workout detail</h2>
+          <p class="muted small">All columns + connected entries are shown here.</p>
+        </div>
+
+        <div id="workoutDetail" class="detail">Click a workout.</div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/workouts.js"></script>
 </body>
 </html>

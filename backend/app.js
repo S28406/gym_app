@@ -6,8 +6,6 @@ import workoutRoutes from "./routes/workoutRoutes.js";
 import entryRoutes from "./routes/entryRoutes.js";
 
 import "./db/database.js";
-
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
