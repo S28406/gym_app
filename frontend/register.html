@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>Register</h1>
+        <p class="muted">Create an account to add/edit data.</p>
+      </div>
+      <nav class="nav">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/exercises.html">Exercises</a>
+        <a class="nav-link" href="/workouts.html">Workouts</a>
+        <a class="nav-link active" href="/register.html">Register</a>
+        <a class="nav-link" href="/login.html">Login</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <h2>Create account</h2>
+
+      <form id="registerForm">
+        <div class="form-row">
+          <label class="label">Username
+            <input id="username" required minlength="3" maxlength="30" placeholder="yourname" />
+          </label>
+          <label class="label">Password
+            <input id="password" type="password" required minlength="6" maxlength="200" placeholder="at least 6 chars" />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <span class="muted small">You will be logged in after registering.</span>
+          <div class="actions-right">
+            <button type="submit">Register</button>
+          </div>
+        </div>
+
+        <div id="msg" class="msg"></div>
+      </form>
+
+      <p class="muted small" style="margin-top:10px;">
+        Already have an account? <a href="/login.html">Login</a>
+      </p>
+    </section>
+
+    <script type="module" src="/js/auth.js"></script>
+  </main>
+</body>
+</html>

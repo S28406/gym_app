@@ -1,4 +1,4 @@
-INSERT OR IGNORE INTO users (id, username) VALUES (1, 'demo');
+-- INSERT OR IGNORE INTO users (id, username) VALUES (1, 'demo');
 
 INSERT OR IGNORE INTO exercises (id, name, category, equipment, is_active) VALUES
 (1, 'Bench Press', 'push', 'barbell', 1),

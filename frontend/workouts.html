@@ -19,7 +19,15 @@
         <a class="nav-link" href="/">Home</a>
         <a class="nav-link" href="/exercises.html">Exercises</a>
         <a class="nav-link active" href="/workouts.html">Workouts</a>
-      </nav>
+
+       <span class="nav-spacer"></span>
+
+      <span id="authStatus" class="muted small">Checking login…</span>
+        <a class="nav-link" href="/register.html" id="navRegister">Register</a>
+        <a class="nav-link" href="/login.html" id="navLogin">Login</a>
+      <button class="nav-link" type="button" id="navLogout" style="display:none;">Logout</button>
+</nav>
+
     </header>
 
     <div class="grid">
@@ -126,5 +134,6 @@
   </main>
 
   <script type="module" src="/js/workouts.js"></script>
+<script type="module" src="/js/nav-auth.js"></script>
 </body>
 </html>

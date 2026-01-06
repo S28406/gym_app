@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>Login</h1>
+        <p class="muted">Access editing features.</p>
+      </div>
+      <nav class="nav">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/exercises.html">Exercises</a>
+        <a class="nav-link" href="/workouts.html">Workouts</a>
+        <a class="nav-link active" href="/login.html">Login</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <h2>Sign in</h2>
+      <form id="loginForm">
+        <div class="form-row">
+          <label class="label">Username <input id="username" required /></label>
+          <label class="label">Password <input id="password" type="password" required /></label>
+        </div>
+        <div class="form-actions">
+          <span class="muted small">Demo: demo / demo1234</span>
+          <div class="actions-right"><button type="submit">Login</button></div>
+        </div>
+        <div id="msg" class="msg"></div>
+      </form>
+      <p class="muted small" style="margin-top:10px;">No account? <a href="/register.html">Register</a></p>
+    </section>
+
+    <script type="module" src="/js/auth.js"></script>
+  </main>
+</body>
+</html>

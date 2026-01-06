@@ -310,3 +310,16 @@ select option:checked{
   color: var(--muted);
   font-size: 13px;
 }
+.nav-spacer{ flex: 1; }
+
+.nav button.nav-link{
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: var(--text);
+}
+.nav button.nav-link:hover{
+  background: rgba(255,255,255,.10);
+  border-color: rgba(255,255,255,.22);
+}

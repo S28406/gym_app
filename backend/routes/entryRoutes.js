@@ -7,6 +7,7 @@ import {
   updateEntry,
   deleteEntry
 } from "../operations/entryOperations.js";
+import { requireAuth } from "../middleware/requireAuth.js";
 
 const router = express.Router();
 
@@ -26,7 +27,7 @@ router.get("/", (req, res) => {
   res.json(getEntriesForWorkout(workout_id));
 });
 
-router.post("/", (req, res) => {
+router.post("/", requireAuth, (req, res) => {
   const parsed = EntrySchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json(parsed.error);
 
@@ -38,7 +39,7 @@ router.post("/", (req, res) => {
   }
 });
 
-router.put("/:id", (req, res) => {
+router.put("/:id", requireAuth, (req, res) => {
   const id = Number(req.params.id);
   const parsed = EntrySchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json(parsed.error);
@@ -53,7 +54,7 @@ router.put("/:id", (req, res) => {
   }
 });
 
-router.delete("/:id", (req, res) => {
+router.delete("/:id", requireAuth, (req, res) => {
   const id = Number(req.params.id);
   deleteEntry(id);
   res.status(204).send();
