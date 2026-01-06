@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercises</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <h1>Exercises</h1>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/workouts.html">Workouts</a>
+  </nav>
+
+  <h2>Add exercise</h2>
+  <form id="createForm">
+    <input name="name" placeholder="Name" required minlength="2" />
+    <input name="category" placeholder="Category (push/pull/legs)" required minlength="2" />
+    <input name="equipment" placeholder="Equipment (barbell/bodyweight)" required minlength="2" />
+    <label><input type="checkbox" name="is_active" checked /> Active</label>
+    <button type="submit">Add</button>
+    <div id="msg"></div>
+  </form>
+
+  <h2>List</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Name</th><th>Category</th><th>Equipment</th><th>Active</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <h2>Exercise detail</h2>
+<div id="exerciseDetail">Click “Details” on an exercise.</div>
+
+  <script type="module" src="/js/exercises.js"></script>
+</body>
+</html>

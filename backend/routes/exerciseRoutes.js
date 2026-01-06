@@ -7,6 +7,7 @@ import {
   updateExercise,
   deleteExercise
 } from "../operations/exerciseOperations.js";
+import { getExerciseDetailById } from "../operations/exerciseOperations.js";
 
 const router = express.Router();
 
@@ -59,6 +60,13 @@ router.delete("/:id", (req, res) => {
   const id = Number(req.params.id);
   deleteExercise(id);
   res.status(204).send();
+});
+
+router.get("/:id/detail", (req, res) => {
+  const id = Number(req.params.id);
+  const detail = getExerciseDetailById(id);
+  if (!detail) return res.status(404).json({ message: "Not found" });
+  res.json(detail);
 });
 
 export default router;
