@@ -9,17 +9,11 @@ import {
   deleteWorkout
 } from "../operations/workoutOperations.js";
 import { requireAuth } from "../middleware/requireAuth.js";
+import db from "../db/database.js";
 
 console.log("WorkoutRoutes loaded");
 
 const router = express.Router();
-
-// const WorkoutSchema = z.object({
-//   user_id: z.number().int().positive(),
-//   title: z.string().min(2).max(120),
-//   workout_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-//   notes: z.string().max(500).optional().nullable()
-// });
 
 const WorkoutSchema = z.object({
   title: z.string().min(2).max(120),

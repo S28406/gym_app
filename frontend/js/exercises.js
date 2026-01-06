@@ -3,20 +3,22 @@ const API = "/api";
 const form = document.getElementById("createForm");
 const rows = document.getElementById("rows");
 const msg = document.getElementById("msg");
+const exerciseDetail = document.getElementById("exerciseDetail");
 
 const nameInput = form.querySelector('input[name="name"]');
 const categoryInput = form.querySelector('input[name="category"]');
 const equipmentInput = form.querySelector('input[name="equipment"]');
 const activeInput = form.querySelector('input[name="is_active"]');
-const exerciseDetail = document.getElementById("exerciseDetail");
 
+const exPrev = document.getElementById("exPrev");
+const exNext = document.getElementById("exNext");
+const exPageInfo = document.getElementById("exPageInfo");
 
 let editingId = null;
 
-function setMsg(text, isError = false) {
-  msg.textContent = text || "";
-  msg.style.color = isError ? "crimson" : "green";
-}
+let exPage = 1;
+const exPageSize = 5;
+let exTotalPages = 1;
 
 async function apiGet(url) {
   const res = await fetch(url);
@@ -34,6 +36,11 @@ async function apiSend(url, method, body) {
   if (res.status === 204) return null;
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res.json();
+}
+
+function setMsg(text, isError = false) {
+  msg.textContent = text || "";
+  msg.style.color = isError ? "crimson" : "green";
 }
 
 function escapeHtml(str) {
@@ -68,15 +75,19 @@ function rowHtml(e) {
 }
 
 function renderExerciseDetail(d) {
-  const activeText = (d.is_active === 1 || d.is_active === true) ? "Yes" : "No";
+  const activeText = isActiveBool(d.is_active) ? "Yes" : "No";
 
-  const usageHtml = (d.usage?.length ? d.usage : []).map(u => `
+  const usageHtml = (d.usage?.length ? d.usage : [])
+    .map(
+      (u) => `
     <li>
       Workout <strong>${escapeHtml(u.workout_title)}</strong> (${u.workout_date})
       — ${u.sets}x${u.reps} @ ${u.weight}kg, rest ${u.rest_seconds}s
       <small>(entry #${u.entry_id}, order ${u.order_index})</small>
     </li>
-  `).join("");
+  `
+    )
+    .join("");
 
   exerciseDetail.innerHTML = `
     <div>
@@ -91,6 +102,21 @@ function renderExerciseDetail(d) {
   `;
 }
 
+function ensureFormButtons() {
+  const submit = form.querySelector('button[type="submit"]');
+  if (submit && !submit.id) submit.id = "submitBtn";
+
+  let cancel = document.getElementById("cancelBtn");
+  if (!cancel) {
+    cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.id = "cancelBtn";
+    cancel.textContent = "Cancel";
+    cancel.style.marginLeft = "8px";
+    cancel.addEventListener("click", () => setFormModeCreate());
+    submit.insertAdjacentElement("afterend", cancel);
+  }
+}
 
 function setFormModeCreate() {
   editingId = null;
@@ -122,25 +148,38 @@ function setFormModeEdit(exercise) {
   setMsg(`Editing exercise #${exercise.id}`);
 }
 
-function ensureFormButtons() {
-  const submit = form.querySelector('button[type="submit"]');
-  if (submit && !submit.id) submit.id = "submitBtn";
-
-  let cancel = document.getElementById("cancelBtn");
-  if (!cancel) {
-    cancel = document.createElement("button");
-    cancel.type = "button";
-    cancel.id = "cancelBtn";
-    cancel.textContent = "Cancel";
-    cancel.style.marginLeft = "8px";
-    cancel.addEventListener("click", () => setFormModeCreate());
-    submit.insertAdjacentElement("afterend", cancel);
+function normalizePaged(result) {
+  if (Array.isArray(result)) {
+    return { data: result, page: 1, totalPages: 1, total: result.length };
   }
+  return {
+    data: result?.data ?? [],
+    page: result?.page ?? 1,
+    totalPages: result?.totalPages ?? 1,
+    total: result?.total ?? (result?.data?.length ?? 0),
+  };
+}
+
+async function loadExercisesIntoSelect() {
+  const raw = await apiGet(`${API}/exercises?page=1&pageSize=1000`);
+  const result = normalizePaged(raw);
+  const exercises = result.data;
+
+  exerciseSelect.innerHTML = exercises
+    .filter(e => e.is_active === 1 || e.is_active === true)
+    .map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${escapeHtml(e.category)})</option>`)
+    .join("");
 }
 
 async function loadExercises() {
-  const list = await apiGet(`${API}/exercises`);
-  rows.innerHTML = list.map(rowHtml).join("");
+  const raw = await apiGet(`${API}/exercises?page=${exPage}&pageSize=${exPageSize}`);
+  const result = normalizePaged(raw);
+
+  rows.innerHTML = result.data.map(rowHtml).join("");
+
+  exPageInfo.textContent = `Page ${result.page} / ${result.totalPages} (${result.total} total)`;
+  exPrev.disabled = result.page <= 1;
+  exNext.disabled = result.page >= result.totalPages;
 }
 
 form.addEventListener("submit", async (e) => {
@@ -185,7 +224,6 @@ rows.addEventListener("click", async (e) => {
   if (btn.dataset.del) {
     const id = Number(btn.dataset.del);
     if (!Number.isFinite(id)) return;
-
     if (!confirm(`Delete exercise #${id}?`)) return;
 
     try {
@@ -195,23 +233,28 @@ rows.addEventListener("click", async (e) => {
       if (editingId === id) setFormModeCreate();
 
       await loadExercises();
+      if (exPage > exTotalPages) {
+        exPage = exTotalPages;
+        await loadExercises();
+      }
     } catch (err) {
       console.error(err);
       setMsg(String(err.message || err), true);
     }
+    return;
   }
 
   if (btn.dataset.detail) {
-  const id = Number(btn.dataset.detail);
-  try {
-    const detail = await apiGet(`${API}/exercises/${id}/detail`);
-    renderExerciseDetail(detail);
-  } catch (err) {
-    console.error(err);
-    setMsg(String(err.message || err), true);
+    const id = Number(btn.dataset.detail);
+    try {
+      const detail = await apiGet(`${API}/exercises/${id}/detail`);
+      renderExerciseDetail(detail);
+    } catch (err) {
+      console.error(err);
+      setMsg(String(err.message || err), true);
+    }
+    return;
   }
-}
-
 
   if (btn.dataset.edit) {
     const id = Number(btn.dataset.edit);
@@ -225,6 +268,16 @@ rows.addEventListener("click", async (e) => {
       setMsg(String(err.message || err), true);
     }
   }
+});
+
+exPrev.addEventListener("click", async () => {
+  exPage = Math.max(1, exPage - 1);
+  await loadExercises();
+});
+
+exNext.addEventListener("click", async () => {
+  exPage += 1;
+  await loadExercises();
 });
 
 (async function init() {

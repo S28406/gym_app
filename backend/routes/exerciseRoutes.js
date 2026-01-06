@@ -9,6 +9,7 @@ import {
 } from "../operations/exerciseOperations.js";
 import { getExerciseDetailById } from "../operations/exerciseOperations.js";
 import { requireAuth } from "../middleware/requireAuth.js";
+import db from "../db/database.js";
 
 const router = express.Router();
 
@@ -20,8 +21,24 @@ const ExerciseSchema = z.object({
 });
 
 router.get("/", (req, res) => {
-  res.json(getAllExercises());
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 10));
+  const offset = (page - 1) * pageSize;
+
+  const total = db.prepare(`SELECT COUNT(*) AS cnt FROM exercises`).get().cnt;
+
+  const data = db.prepare(`
+    SELECT id, name, category, equipment, is_active
+    FROM exercises
+    ORDER BY id DESC
+    LIMIT ? OFFSET ?
+  `).all(pageSize, offset);
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+  res.json({ data, page, pageSize, total, totalPages });
 });
+
 
 router.get("/:id", (req, res) => {
   const id = Number(req.params.id);

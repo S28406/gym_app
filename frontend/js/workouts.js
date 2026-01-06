@@ -5,10 +5,25 @@ const workoutDetail = document.getElementById("workoutDetail");
 
 const createWorkoutForm = document.getElementById("createWorkoutForm");
 const addEntryForm = document.getElementById("addEntryForm");
-
 const exerciseSelect = document.getElementById("exercise_id");
 
+const woPrev = document.getElementById("woPrev");
+const woNext = document.getElementById("woNext");
+const woPageInfo = document.getElementById("woPageInfo");
+
 let selectedWorkoutId = null;
+
+let woPage = 1;
+const woPageSize = 5;
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
 
 async function apiGet(url) {
   const res = await fetch(url);
@@ -22,51 +37,93 @@ async function apiSend(url, method, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  if (res.status === 204) return null;
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
-  return res.status === 204 ? null : res.json();
+  return res.json();
 }
 
 async function loadExercisesIntoSelect() {
-  const exercises = await apiGet(`${API}/exercises`);
+  const result = await apiGet(`${API}/exercises?page=1&pageSize=1000`);
+  const exercises = result.data ?? [];
+
   exerciseSelect.innerHTML = exercises
-    .filter(e => e.is_active === 1 || e.is_active === true)
-    .map(e => `<option value="${e.id}">${e.name} (${e.category})</option>`)
+    .filter((e) => e.is_active === 1 || e.is_active === true)
+    .map((e) => `<option value="${e.id}">${escapeHtml(e.name)} (${escapeHtml(e.category)})</option>`)
     .join("");
 }
 
+function normalizePaged(result) {
+  if (Array.isArray(result)) {
+    return { data: result, page: 1, totalPages: 1, total: result.length };
+  }
+  return {
+    data: result?.data ?? [],
+    page: result?.page ?? 1,
+    totalPages: result?.totalPages ?? 1,
+    total: result?.total ?? (result?.data?.length ?? 0),
+  };
+}
+
 async function loadWorkouts() {
-  const workouts = await apiGet(`${API}/workouts`);
+  const raw = await apiGet(`${API}/workouts?page=${woPage}&pageSize=${woPageSize}`);
+  const result = normalizePaged(raw);
+  const workouts = result.data;
+
   workoutList.innerHTML = workouts.map(w => `
-    <li>
-      <strong>${w.title}</strong> — ${w.workout_date}
-      <button data-id="${w.id}">Open</button>
-      <button data-del="${w.id}">Delete</button>
+    <li class="list-item">
+      <div class="list-main">
+        <div class="list-title">${escapeHtml(w.title)}</div>
+        <div class="list-meta">${escapeHtml(w.workout_date)}</div>
+      </div>
+      <div class="list-actions">
+        <button data-id="${w.id}">Open</button>
+        <button data-del="${w.id}">Delete</button>
+      </div>
     </li>
   `).join("");
+
+  woPageInfo.textContent = `Page ${result.page} / ${result.totalPages} (${result.total} total)`;
+  woPrev.disabled = result.page <= 1;
+  woNext.disabled = result.page >= result.totalPages;
 }
+
 
 async function loadWorkoutDetail(id) {
   selectedWorkoutId = id;
   const w = await apiGet(`${API}/workouts/${id}`);
 
-  const entriesHtml = (w.entries?.length ? w.entries : []).map(e => `
+  const entriesHtml = (w.entries?.length ? w.entries : [])
+    .map(
+      (e) => `
     <li>
-      #${e.id} — <strong>${e.exercise_name}</strong>
+      #${e.id} — <strong>${escapeHtml(e.exercise_name)}</strong>
       | ${e.sets}x${e.reps} @ ${e.weight}kg
       | rest ${e.rest_seconds}s
       <button data-entry-del="${e.id}">Delete</button>
     </li>
-  `).join("");
+  `
+    )
+    .join("");
 
   workoutDetail.innerHTML = `
     <div>
-      <h3>${w.title} (${w.workout_date})</h3>
-      <p><em>${w.notes ?? ""}</em></p>
+      <h3>${escapeHtml(w.title)} (${escapeHtml(w.workout_date)})</h3>
+      <p><em>${escapeHtml(w.notes ?? "")}</em></p>
       <h4>Entries</h4>
       <ul>${entriesHtml || "<li>No entries yet.</li>"}</ul>
     </div>
   `;
 }
+
+woPrev.addEventListener("click", async () => {
+  woPage = Math.max(1, woPage - 1);
+  await loadWorkouts();
+});
+
+woNext.addEventListener("click", async () => {
+  woPage += 1;
+  await loadWorkouts();
+});
 
 workoutList.addEventListener("click", async (e) => {
   const btn = e.target.closest("button");
@@ -74,6 +131,7 @@ workoutList.addEventListener("click", async (e) => {
 
   if (btn.dataset.id) {
     await loadWorkoutDetail(Number(btn.dataset.id));
+    return;
   }
 
   if (btn.dataset.del) {
@@ -89,7 +147,6 @@ workoutDetail.addEventListener("click", async (e) => {
   if (!btn?.dataset.entryDel) return;
 
   await apiSend(`${API}/workout-entries/${Number(btn.dataset.entryDel)}`, "DELETE");
-
   if (selectedWorkoutId) await loadWorkoutDetail(selectedWorkoutId);
 });
 
@@ -126,7 +183,6 @@ addEntryForm.addEventListener("submit", async (e) => {
   };
 
   await apiSend(`${API}/workout-entries`, "POST", body);
-
   await loadWorkoutDetail(selectedWorkoutId);
 });
 
